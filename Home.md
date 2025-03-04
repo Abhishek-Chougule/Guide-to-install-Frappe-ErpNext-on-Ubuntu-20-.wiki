@@ -1,200 +1,171 @@
-# Guide to Install Frappe / ERPNext in Ubuntu 22.04 LTS
+# Guide-to-Install-Frappe-ERPNext-in-Ubuntu-22.04-LTS
+A complete Guide to Install Frappe Bench in Ubuntu 22.04 LTS and install Frappe/ERPNext Application
 
-This guide provides step-by-step instructions to install Frappe Bench and deploy ERPNext on Ubuntu 22.04 LTS. Follow the steps carefully to set up your environment.
-
-## Table of Contents
-
-- [Pre-requisites](#pre-requisites)
-- [Step 1: Update Server](#step-1-update-server)
-- [Step 2: Create a New User](#step-2-create-a-new-user)
-- [Step 3: Install Git](#step-3-install-git)
-- [Step 4: Install software-properties-common](#step-4-install-software-properties-common)
-- [Step 5: Install python3-dev and python3-venv](#step-5-install-python3-dev-and-python3-venv)
-- [Step 6: Install setuptools and pip](#step-6-install-setuptools-and-pip)
-- [Step 7: Install Redis Server](#step-7-install-redis-server)
-- [Step 8: Install wkhtmltopdf](#step-8-install-wkhtmltopdf)
-- [Step 9: Install MariaDB](#step-9-install-mariadb)
-- [Step 10: Install MySQL Development Files](#step-10-install-mysql-development-files)
-- [Step 11: Configure MariaDB for Unicode](#step-11-configure-mariadb-for-unicode)
-- [Step 12: Install Node.js](#step-12-install-nodejs)
-- [Step 13: Install NPM and Yarn](#step-13-install-npm-and-yarn)
-- [Step 14: Bench Installation](#step-14-bench-installation)
-- [Step 15: Setup Frappe-Bench Environment](#step-15-setup-frappe-bench-environment)
-- [Step 16: ERPNext Installation on Frappe Environment](#step-16-erpnext-installation-on-frappe-environment)
-- [Step 17: Production Deployment](#step-17-production-deployment)
-- [Step 18: ERPNext SSL Installation with Nginx](#step-18-erpnext-ssl-installation-with-nginx)
-- [Step 19: Troubleshooting Permissions (Optional)](#step-19-troubleshooting-permissions-optional)
-- [Step 20: Fix JS and CSS Loading (Optional)](#step-20-fix-js-and-css-loading-optional)
-- [Optional Modules Installation](#optional-modules-installation)
-- [Thank You](#thank-you)
-
----
-
-## Pre-requisites
-
-Ensure the following software is installed on your server:
-
-- **Python**: 3.10+
-- **Node.js**: 18
-- **Redis**: For caching and real-time updates
-- **MariaDB**: 10.6.x (database backend)
-- **Yarn**: 1.12+ (JavaScript dependency manager)
-- **pip**: 22+ (Python dependency manager)
-- **wkhtmltopdf**: Version 0.12.6 (with patched Qt for PDF generation)
-- **cron**: For scheduled jobs (e.g., certificate renewal, backups)
-- **NGINX**: For proxying multitenant sites in production
-
----
-
-## Step 1: Update Server
-
-Update and upgrade your Ubuntu packages:
-
-```bash
+### Pre-requisites 
+```
+Python 3.10+
+Node.js 18
+Redis                                         (caching and real time updates)
+MariaDB 10.6.x                                (to run database driven apps)
+yarn 1.12+                                    (js dependency manager)
+pip 22+                                       (py dependency manager)
+wkhtmltopdf (version 0.12.6 with patched qt)  (for pdf generation)
+cron                                          (bench's scheduled jobs: automated certificate renewal, scheduled backups)
+NGINX                                         (proxying multitenant sites in production)
+```
+### STEP 1 Update Server
+It is always a good idea to upgrade the Ubuntu package if anything is available, run the below command to upgrade and update.
+```    
 sudo apt update && sudo apt upgrade -y
-Check your current timezone:
-
-bash
-Copy
+```
+Check the server's current timezone
+```
 date
-Set the correct timezone (example: Asia/Kolkata):
-
-bash
-Copy
+```    
+Set correct timezone as per your region
+```
 sudo timedatectl set-timezone "Asia/Kolkata"
-To list available timezones:
-
-bash
-Copy
+```
+You can run the following command to select your timezone.
+```
 timedatectl list-timezones
-Reboot the server after the update:
-
-bash
-Copy
+```    
+It is always recommended to reboot the server once the upgrade is done.
+```
 sudo reboot
+```
+### STEP 2  Create a new user
+I am using **erpnext** as frappe-user
 
-## Step 2: Create a New User
-For production, avoid using usernames like frappe or erpnext. Here we create a new user named erpnext:
-
-bash
-Copy
+#### you should not use _frappe_ or _erpnext_ as a frappe-user on your production server.
+```
 sudo adduser erpnext
 sudo usermod -aG sudo erpnext
 su - erpnext
-
-## Step 3: Install Git
-Install Git for version control:
-
-bash
-Copy
+```
+### STEP 3 Install git
+Git is the most commonly used version control system. Git tracks the changes you make to files, so you have a record of what has been done, and you can revert to specific versions should you ever need to. Git also makes collaboration easier, allowing changes by multiple people to all be merged into one source.
+```    
 sudo apt install git -y
-
-## Step 4: Install software-properties-common
-Install this package to manage additional repositories:
-
-bash
-Copy
+```
+### STEP 4 Install software-properties-common
+Now install the below package to manage the repository, usually, Ubuntu 22.04 has already installed it, but for the safe side, we will run this command.
+```
 sudo apt install software-properties-common -y
-If prompted with "Override local changes to /etc/pam.d/common-*?" select No.
+```
+If prompt for "Override local changes to /etc/pam.d/common-*?" on PAM Configuration, then safely choose "No".
 
-Optional: Add the deadsnakes PPA for newer Python versions:
-
-bash
-Copy
+#### Add deadsnakes PPA for newer Python versions (Optional)
+```
 sudo add-apt-repository ppa:deadsnakes/ppa -y
 sudo apt update
-
-## Step 5: Install python3-dev and python3-venv
-These packages provide Python headers and virtual environment support:
-
-bash
-Copy
+```
+### STEP 5 Install python3-dev and python3-venv
+Python-dev is the package that contains the header files for the Python C API, which is used by lxml because it includes Python C extensions for high performance.
+```
 sudo apt install python3-dev python3-venv -y
-Step 6: Install setuptools and pip
-Install Python's package management tools:
+```
+### STEP 6 Install setuptools, pip and etc. (Python's Package Manager).
+Setuptools is a collection of enhancements to the Python distutils, allowing developers to more easily build and distribute Python packages, especially those that have dependencies on other packages. Packages built and distributed using setuptools appear to the user as ordinary Python packages based on the distutils.
 
-bash
-Copy
+Pip is a package manager for Python. It's a tool that allows you to install and manage additional libraries and dependencies that are not distributed as part of the standard library.
+<!--
+Rest are the weasyprint dependencies.
+-->
+```
 sudo apt install python3-setuptools python3-pip -y
-Step 7: Install Redis Server
-Install Redis, a prerequisite for ERPNext caching and real-time updates:
-
-bash
-Copy
+```
+<!--
+python3-wheel python3-cffi libcairo2 libpango1.0-0 libpangocairo-1.0-0 libgdk-pixbuf2.0-0 libffi-dev shared-mime-info
+-->
+### STEP 7 Install Redis server
+Redis can be used to process and analyze data in memory, this is prerequisite for ERPNext.
+```
 sudo apt install redis-server -y
-Step 8: Install wkhtmltopdf
-Install wkhtmltopdf to enable PDF generation:
-
-Install dependencies:
-
-bash
-Copy
+```
+### STEP 8 install wkhtmltopdf
+Wkhtmltopdf is an open source simple and much effective command-line shell utility that enables user to convert any given HTML (Web Page) to PDF document or an image (jpg, png, etc).
+```
 sudo apt install xvfb libfontconfig1 fontconfig libxrender1 xfonts-base xfonts-75dpi -y
-For amd64 systems, run:
-
-bash
-Copy
+```
+#### for amd64
+```
 wget https://github.com/wkhtmltopdf/packaging/releases/download/0.12.6.1-3/wkhtmltox_0.12.6.1-3.jammy_amd64.deb && \
 sudo dpkg -i wkhtmltox_0.12.6.1-3.jammy_amd64.deb && \
 sudo cp /usr/local/bin/wkhtmlto* /usr/bin/ && \
-sudo chmod a+x /usr/bin/wk* && \
+sudo chmod a+x /usr/bin/wk*
 sudo rm wk* && \
 sudo apt --fix-broken install -y
-For ARM64 systems, refer to the official documentation for equivalent commands.
+```    
+<!--
+#### for arm64
+```
+wget https://github.com/wkhtmltopdf/packaging/releases/download/0.12.6.1-3/wkhtmltox_0.12.6.1-3.jammy_arm64.deb && \
+sudo dpkg -i wkhtmltox_0.12.6.1-3.jammy_arm64.deb && \
+sudo cp /usr/local/bin/wkhtmlto* /usr/bin/ && \
+sudo chmod a+x /usr/bin/wk*
+sudo rm wk* && \
+sudo apt --fix-broken install -y
+```
+-->
+<!--    sudo reboot
 
-Step 9: Install MariaDB
-Install MariaDB server and client:
+after reboot
 
-bash
-Copy
+    sudo su - erpnext
+-->
+
+### STEP 9 Install MariaDB
+```
 sudo apt install mariadb-server mariadb-client -y
-Secure your MariaDB installation:
+```
+<!--
+IMPORTANT: During this installation you'll be prompted to set the MySQL root password.
+If you are not prompted for the same You can initialize the MySQL server setup by executing the following command.
 
-bash
-Copy
+sudo service mysql start       #run this command first, only if you are running Ubuntu in a Virtual Machine.    
+-->
+```
 sudo mysql_secure_installation
-Follow the prompts:
+```
+#### Prompt
+``` 
+Enter current password for root (enter for none):   (safely press Enter)
+Switch to unix_socket authentication [Y/n]          (Press "Y")
+Change the root password? [Y/n]                     (Press "Y")
+New password:                                       ("Enter new Password")
+Re-enter new password:                              ("Re-enter new Password")
+Remove anonymous users? [Y/n]                       (Press "Y")
+Disallow root login remotely? [Y/n]                 (Press "Y") //If Press "N" then You want to access the database from a remote server for using business analytics software like Metabase / PowerBI / Tableau, etc.
+Remove test database and access to it? [Y/n]        (Press "Y")
+Reload privilege tables now? [Y/n]                  (Press "Y")
+```
 
-Press Enter for current password.
-Choose Y for Unix socket authentication.
-Set a new root password.
-Remove anonymous users.
-Disallow remote root login (unless remote access is needed).
-Remove the test database.
-Reload privilege tables.
-Step 10: Install MySQL Development Files
-Install the MySQL/MariaDB development files:
-
-bash
-Copy
+### STEP 10  MySQL database development files
+```
 sudo apt install libmysqlclient-dev -y
-Step 11: Configure MariaDB for Unicode
-Edit the configuration files to use Unicode encoding.
-
-Modify the server configuration:
-
-bash
-Copy
+```
+### STEP 11 Edit the mariadb configuration (unicode character encoding)
+You need to ensure to change the default character set of MySQL or MariaDB to Unicode instead of general. To do this you will need to edit the maria DB configuration file which is in this version located at /etc/mysql/mariadb.conf.d directory so you can directly edit this or locate the folder and then edit the file by typing the below command.
+```
 sudo nano /etc/mysql/mariadb.conf.d/50-server.cnf
-Change:
-
-ini
-Copy
+```
+Once the file opens you need to locate the line where collation-server says general and you need to modify it to Unicode as below,
+```
 collation-server = utf8mb4_general_ci
-To:
-
-ini
-Copy
+```
+Modify above as below.
+```
 collation-server = utf8mb4_unicode_ci
-Update my.cnf:
+```
+Now press (Ctrl-X) and Save then exit.
 
-bash
-Copy
+And also locate my.cnf and edit the below configuration.
+```
 sudo nano /etc/mysql/my.cnf
-Ensure it contains:
-
-ini
-Copy
+```
+Make sure your configuration has the below lines in the file.
+```
 [mysqld]
 character-set-client-handshake = FALSE
 character-set-server = utf8mb4
@@ -203,181 +174,230 @@ bind-address = 127.0.0.1
 
 [mysql]
 default-character-set = utf8mb4
-Restart MariaDB:
+```
+Now press (Ctrl-X) and Save then exit.
 
-bash
-Copy
+Now MySQL or MariaDB setup is now ready, let us now restart this service. You can alternatively reboot as well.
+```
 sudo service mysql restart
-Step 12: Install Node.js
-Install Node.js using NVM:
-
-bash
-Copy
+```
+### STEP 12 install Node.js package
+```
 sudo apt install curl && \
 curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/master/install.sh | bash && \
 source ~/.profile && \
 nvm install 18
-Verify the installation:
-
-bash
-Copy
+```
+<!--
+Sometimes, due to github raw content server not responding, you have to manually download "install.sh" and run in terminal.
+Download from **"https://github.com/nvm-sh/nvm/archive/refs/tags/v0.39.5.zip"**
+Then unzip and copy/paste "install.sh" file in your frappe-user home directory.
+Then run
+```
+bash install.sh
+source ~/.profile
+nvm install 18
+```
+-->
+Now it has been installed, you can now check the version by typing the below command.
+```
 node -v
-Step 13: Install NPM and Yarn
-Install NPM and Yarn:
-
-bash
-Copy
+```
+### STEP 13 Install NPM and Yarn
+Now we will install Yarn which is a software packaging system developed by Facebook for Node.js, this is open source, so we will install it using npm.
+```
 sudo apt install npm
 sudo npm install -g yarn
-Step 14: Bench Installation
-Install the bench CLI tool to manage Frappe deployments:
+```
+Now our server is ready for the installation of the frappe environment, let us now dive into the frappe environment installation.
 
-bash
-Copy
+### STEP 14 Bench Installation
+The bench is a Command-line tool to manage Frappe Deployments, this tool has various commands, the frappe uses the bench for the command-line tool as well as for the bench directory, so don’t confuse yourself. We will first install the bench package which will be used to set up a frappe environment, create a site, do backup, change the setup, and so on. In short, Bench provides a user-friendly interface to set up and manage multiple frappe-based applications and sites where erpnext is one of the applications.
+
+Now let us install the bench
+```
 sudo -H pip install frappe-bench
-Step 15: Setup Frappe-Bench Environment
-Initialize the bench environment. To install ERPNext Version 14 (the stable branch), run:
+```
+It will install a bench and will give you a message that the bench is installed successfully, now you can use various bench commands. Starting with the command "bench".
 
-bash
-Copy
+### STEP 15 Install Frappe-Bench Environment using bench CLI
+Let us now create the frappe-bench environment. Here you have to decide the purpose for which you are installing ERPNext, it is just for test or training then you can use the latest version, which will be developing and may not be stable. However you can also use a stable version by choosing a specific version, You can search and learn which is the stable version today.
+    
+To choose a specific stable version (for Production) you can use the branch version. I will be using branch version 14 in this installation. You can look for the latest stable release of the frappe environment.
+```
 bench init frappe-bench --verbose --frappe-branch version-14
-Then, navigate to the bench directory:
+```
+<!-- To deploy the latest (for development) frappe-bench environment make sure to run the command while you are in your home directory or your user and use the below command.
 
-bash
-Copy
+    bench init frappe-bench
+-->
+Now frappe bench environment is installed using bench CLI.
+
+Now you can use various bench commands by changing the directory. So you can need to change the directory.
+```
 cd frappe-bench
-Step 16: ERPNext Installation on Frappe Environment
-Get the ERPNext app (Version 14):
+```
+Once you type "bench" you will see the various commands that bench cli has. Don’t worry, we will not be using all the commands, we just need to install EPRNext but have a quick look at these commands.
 
-bash
-Copy
+### STEP 16 ERPNext Installation on Frappe Environment
+
+make sure that your working directory is frappe-bench.
+
+Now you need to get the app from the frappe repository, have two options, either clone the latest development package, which is not stable currently, or install the stable package. I have given both options for you to choose from.
+
+<!-- To install the current package which is not stable you can use the below command
+
+    bench get-app erpnext https://github.com/frappe/erpnext
+-->
+Frappe and ERPNext version would be same for a proper installation. We will be installing ERPNext Version 14, for that, We will be using the below command.
+```
 bench get-app erpnext --branch version-14
-Install the mandatory Payments app:
-
-bash
-Copy
+```
+Payments app is mandatory from ERPNext version-14.
+```
 bench get-app payments --branch version-14
-Create a new site:
+```
+From any of the options, it will clone the next application into the app’s directory of the frappe-bench directory. You don’t need to do anything with the directories. Just ensure that erpnext is available in the directory.
 
-bash
-Copy
+Now you have the application installed in your environment. The next step is to install the application on-site, but before that, we need to create a new site.
+
+##### Run ```bench start``` then open another terminal window, then go to the "frappe-bench" directory and start from there
+
+ <!--   bench start -->
+
+To create a site, we will use the bench command as below
+```
 bench new-site erp.YOURDOMAIN.COM
-Install ERPNext on the site:
+```
+Now site is deployed, by default frappe application will be installed at site. Don’t open the site yet, because we need to install ERPNext to the site.
 
-bash
-Copy
+#### Make sure your sub-domain properly configured to access this server, where you hosted your domain.
+
+If you have not created subdomain, then create a subdomain (preferred) erp.YOURDOMAIN.COM. Then Change DNS records as below:
+```
+Hostname                Type    Value               TTL
+erp.YOURDOMAIN.COM      A       ERPNext-Server-IP   1800
+www.erp.YOURDOMAIN.COM  A       ERPNext-Server-IP   1800
+```
+Run the below command to install ERPNext to the site that you have recently created
+```
 bench --site erp.YOURDOMAIN.COM install-app erpnext
-Set the site as the default and start the bench:
+```
+it will take a few moments to install the erpnext application on your site.
 
-bash
-Copy
+Now as we created a new site, we need to make sure this is our default site, so we have to tell bench to use this site as default by using the below command
+```
 bench use erp.YOURDOMAIN.COM
 bench start
-Make sure your subdomain (e.g., erp.YOURDOMAIN.COM) is correctly configured in your DNS.
+```
+Now ERPNext is installed on your server and you are ready to configure it. But before configuring there are few more steps in case you want to use this for production.
 
-Step 17: Production Deployment
-For a production setup, run the following to configure Supervisor and NGINX.
+<!--
+### STEP ## ERPNext Setup for Production
 
-Automatic Method
-Run this command twice:
+ERPNext only supports NGINX, so you can't use apache2 on this server. You have to remove Apache2 from your server.
 
-bash
-Copy
+sudo apt-get remove --purge apache2 apache2-data apache2-utils apache2-bin apache2.2-common
+
+You can do the following two tests to confirm apache has been removed:
+
+Run
+
+which apache2
+
+This should return a blank line.
+
+Run
+
+sudo service apache2 start
+
+This should return apache2: unrecognized service
+-->
+
+### STEP 17 Production Deployment
+We will use an automatic bench set up for production by using the below command.
+
+#### Automatic Method:
+run **two** times
+```
 sudo bench setup production $USER
-Manual Method
-Setup Bench Supervisor
-bash
-Copy
+```
+#### Manual Method:
+##### Setup Bench Supervisor
+In case the supervisor is not installed you can use the below command
+```
 sudo apt -y install supervisor
 bench setup supervisor
 sudo ln -s `pwd`/config/supervisor.conf /etc/supervisor/conf.d/frappe-bench.conf
-Setup Bench NGINX
-bash
-Copy
+```
+##### Setup Bench NginX
+```
 bench setup nginx
 sudo ln -s `pwd`/config/nginx.conf /etc/nginx/conf.d/frappe-bench.conf
-After this, your site should be available on port 80.
+```
+Now you will get a message saying that erp.YOURDOMAIN.COM is on port 80
 
-Step 18: ERPNext SSL Installation with Nginx
-Set up SSL certificates with Let's Encrypt.
+You can simply open erp.YOURDOMAIN.COM in your web browser and check it will work fine.
 
-Enable multitenant DNS:
+### STEP 18 ERPNext SSL Installation NginX
 
-bash
-Copy
+Now your site is ready, you must configure the SSL certificate, I have explained that in simple steps.
+
+First, we will install spanny package as below
+```
 bench config dns_multitenant on
-Install necessary Python packages:
-
-bash
-Copy
 sudo pip install -U pyOpenSSL cryptography
 sudo pip install certbot
-Setup Let's Encrypt for your domain:
-
-bash
-Copy
 sudo bench setup lets-encrypt erp.YOURDOMAIN.COM
-For custom domains:
 
-bash
-Copy
+custom domain : ( MrAbhi )
 sudo -H bench setup lets-encrypt tranqvillas.com --custom-domain www.tranqvillas.com
-If you encounter errors such as "Some challenges have failed", ensure ports 80 and 443 are open:
+```
 
-bash
-Copy
+#### if getting error like "Some challenges have failed.", then open port 80 and 443 or try below commands
+```
 sudo iptables -I INPUT 6 -m state --state NEW -p tcp --dport 80 -j ACCEPT
 sudo iptables -I INPUT 6 -m state --state NEW -p tcp --dport 443 -j ACCEPT
 sudo netfilter-persistent save
 sudo systemctl restart nginx
-Step 19: Troubleshooting Permissions (Optional)
-If you encounter an Error 13 during bench restart (Permission denied):
+```
 
-Add your user to the supervisor group:
+### STEP 19 If getting [Error 13] on bench restart (Optional)
 
-bash
-Copy
+#### error: <class 'PermissionError'>, [Errno 13] Permission denied: file: /usr/lib/python3/dist-packages/supervisor/xmlrpc.py line: 560
+```
 sudo addgroup supervisor
 sudo usermod -aG supervisor erpnext
-Log out and log back in, then edit /etc/supervisor/supervisord.conf:
-
-bash
-Copy
+```
+After logging-out/logging-in (so that the new group membership takes effect), edit the supervisord configuration file (/etc/supervisor/supervisord.conf) to make the unix_http_server section look as follows
+```
 sudo nano /etc/supervisor/supervisord.conf
-In the [unix_http_server] section, ensure it looks like:
+```
 
-ini
-Copy
-[unix_http_server]
-file=/var/run/supervisor.sock   ; path to the socket file
-chmod=0760                      ; socket file mode
-chown=erpnext:erpnext
-Restart services:
+_[unix_http_server] \
+file=/var/run/supervisor.sock ; (the path to the socket file) \
+**chmod=0760** ; socket file mode (default 0700) \
+**chown=erpnext:erpnext**_
 
-bash
-Copy
+```
 sudo service supervisor restart
 sudo supervisorctl stop all
 sudo bench setup production erpnext
-Step 20: Fix JS and CSS Loading (Optional)
-If JavaScript and CSS files do not load on the login page, adjust permissions:
-
-bash
-Copy
+```    
+### STEP 20 If _js_ and _css_ files are not loading on login window, run the following command (Optional)
+```
 sudo chmod o+x /home/$USER
-If you encounter spawn errors on bench restart:
+```
 
-bash
-Copy
+### if getting spawn error on ```bench restart```
+```
 bench setup socketio && \
 bench setup supervisor && \
 bench setup redis && \
 sudo supervisorctl reload
-Optional Modules Installation
-To install additional modules, run the following commands (open a new terminal window):
-
-bash
-Copy
+```
+#### Optional Modules (open new terminal):
+```
 bench get-app --branch version-14 india_compliance https://github.com/resilient-tech/india-compliance
 bench --site erp.YOURDOMAIN.COM install-app india_compliance
 
@@ -406,12 +426,15 @@ bench get-app raven https://github.com/The-Commit-Company/Raven
 bench --site erp.YOURDOMAIN.COM install-app raven
 
 bench get-app helpdesk
-bench --site erp.YOURDOMAIN.COM install-app frappedesk  # Not recommended on same site
+bench --site erp.YOURDOMAIN.COM install-app frappedesk #(Not recommended on same site)
 
 bench get-app insights
-bench --site erp.YOURDOMAIN.COM install-app insights    # Not recommended on same site
+bench --site erp.YOURDOMAIN.COM install-app insights #(Not recommended on same site)
 
 bench get-app drive
-bench --site erp.YOURDOMAIN.COM install-app drive       # Not recommended on same site
-Thank You
-Thank you for using this guide. Feel free to update or extend this Wiki page as needed.
+bench --site erp.YOURDOMAIN.COM install-app drive #(Not recommended on same site)
+```
+
+<p align="center">
+  <b>Thank You!🙏</b>
+</p>
