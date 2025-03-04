@@ -72,6 +72,7 @@ Reboot the server after the update:
 bash
 Copy
 sudo reboot
+
 ## Step 2: Create a New User
 For production, avoid using usernames like frappe or erpnext. Here we create a new user named erpnext:
 
@@ -80,13 +81,15 @@ Copy
 sudo adduser erpnext
 sudo usermod -aG sudo erpnext
 su - erpnext
+
 ## Step 3: Install Git
 Install Git for version control:
 
 bash
 Copy
 sudo apt install git -y
-Step 4: Install software-properties-common
+
+## Step 4: Install software-properties-common
 Install this package to manage additional repositories:
 
 bash
@@ -100,7 +103,8 @@ bash
 Copy
 sudo add-apt-repository ppa:deadsnakes/ppa -y
 sudo apt update
-Step 5: Install python3-dev and python3-venv
+
+## Step 5: Install python3-dev and python3-venv
 These packages provide Python headers and virtual environment support:
 
 bash
