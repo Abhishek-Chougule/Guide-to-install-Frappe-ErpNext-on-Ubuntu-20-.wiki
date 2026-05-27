@@ -1,5 +1,3 @@
-# ERPNext v16 Installation Guide on Ubuntu 24.04
-
 ## Maintained by Abhishek Chougule
 
 Production-ready ERPNext v16 installation guide for Ubuntu 24.04 including:
